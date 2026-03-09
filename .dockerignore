@@ -1,0 +1,6 @@
+node_modules
+prices_cache.json
+email_subscriptions.json
+.env
+Grocery Radar-darwin-arm64/
+.git

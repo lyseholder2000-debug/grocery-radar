@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Grocery Radar</title>
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&display=swap"
+        media="print" onload="this.media='all'">
+  <script>
+    // Apply saved theme immediately to prevent flash
+    (function() {
+      var t = localStorage.getItem('gr_theme');
+      if (t) document.documentElement.setAttribute('data-theme', t);
+    })();
+  </script>
+</head>
+<body>
+
+<!-- ══ Top Bar ══════════════════════════════════════════════════════════════ -->
+<header>
+  <div class="logo">
+    <span class="icon">🛒</span>
+    Grocery Radar
+  </div>
+
+  <div class="search-wrap">
+    <span class="search-icon">🔍</span>
+    <input type="text" id="search-input" placeholder="Filter items…" autocomplete="off" />
+  </div>
+
+  <div class="spacer"></div>
+
+  <button id="btn-theme" title="Switch to Dalí Atmosphere" aria-label="Toggle theme">🎨</button>
+
+  <button id="btn-refresh">
+    <span class="label">↻ Refresh Prices</span>
+    <span class="spin">⟳</span>
+  </button>
+</header>
+
+<!-- ══ Main ═════════════════════════════════════════════════════════════════ -->
+<main>
+
+  <!-- Stores panel (top-left) -->
+  <section class="panel-stores">
+    <h2>Supermarkets</h2>
+
+    <!-- Each store row: status dot + name + toggle -->
+    <div class="store-row" id="row-netto">
+      <span class="store-name">Netto</span>
+      <div class="store-right">
+        <span class="status-dot" id="dot-netto" title="Not yet scraped"></span>
+        <label class="toggle">
+          <input type="checkbox" id="store-netto" value="netto" checked />
+          <span class="toggle-track"></span>
+          <span class="toggle-thumb"></span>
+        </label>
+      </div>
+    </div>
+
+    <div class="store-row" id="row-rema">
+      <span class="store-name">Rema 1000</span>
+      <div class="store-right">
+        <span class="status-dot" id="dot-rema" title="Not yet scraped"></span>
+        <label class="toggle">
+          <input type="checkbox" id="store-rema" value="rema" checked />
+          <span class="toggle-track"></span>
+          <span class="toggle-thumb"></span>
+        </label>
+      </div>
+    </div>
+
+    <div class="store-row" id="row-lidl">
+      <span class="store-name">Lidl</span>
+      <div class="store-right">
+        <span class="status-dot" id="dot-lidl" title="Not yet scraped"></span>
+        <label class="toggle">
+          <input type="checkbox" id="store-lidl" value="lidl" checked />
+          <span class="toggle-track"></span>
+          <span class="toggle-thumb"></span>
+        </label>
+      </div>
+    </div>
+
+    <div class="store-row" id="row-foetex">
+      <span class="store-name">Føtex</span>
+      <div class="store-right">
+        <span class="status-dot" id="dot-foetex" title="Not yet scraped"></span>
+        <label class="toggle">
+          <input type="checkbox" id="store-foetex" value="foetex" checked />
+          <span class="toggle-track"></span>
+          <span class="toggle-thumb"></span>
+        </label>
+      </div>
+    </div>
+  </section>
+
+  <!-- Items panel (bottom-left) -->
+  <section class="panel-items">
+    <div class="panel-items-header">
+      <h2>Grocery Items</h2>
+      <button id="btn-add-item" title="Add custom item">+</button>
+    </div>
+    <div id="add-item-form" class="add-item-form hidden">
+      <input type="text" id="new-item-input" placeholder="e.g. coffee" maxlength="40" />
+      <button id="btn-confirm-add">Add</button>
+    </div>
+    <div class="items-list" id="items-list">
+      <!-- Populated by script.js -->
+    </div>
+  </section>
+
+  <!-- Email notifications panel (bottom-left) -->
+  <section class="panel-email">
+    <h2>Email Notifications</h2>
+    <div class="email-form">
+      <input type="email" id="email-input" placeholder="your@email.com" maxlength="100" />
+      <select id="email-frequency">
+        <option value="daily">Every day</option>
+        <option value="every_other_day">Every other day</option>
+        <option value="weekly">Once a week</option>
+      </select>
+      <select id="email-hour">
+        <option value="6">Send at 06:00</option>
+        <option value="7">Send at 07:00</option>
+        <option value="8" selected>Send at 08:00</option>
+        <option value="9">Send at 09:00</option>
+        <option value="10">Send at 10:00</option>
+        <option value="11">Send at 11:00</option>
+        <option value="12">Send at 12:00</option>
+        <option value="13">Send at 13:00</option>
+        <option value="14">Send at 14:00</option>
+        <option value="15">Send at 15:00</option>
+        <option value="16">Send at 16:00</option>
+        <option value="17">Send at 17:00</option>
+        <option value="18">Send at 18:00</option>
+        <option value="19">Send at 19:00</option>
+        <option value="20">Send at 20:00</option>
+        <option value="21">Send at 21:00</option>
+        <option value="22">Send at 22:00</option>
+      </select>
+      <button id="btn-subscribe">Subscribe</button>
+    </div>
+    <div id="email-status" class="email-status hidden">
+      <span id="email-status-text"></span>
+      <div class="email-status-actions">
+        <button id="btn-send-now">Send Now</button>
+        <a href="#" id="btn-unsubscribe">Unsubscribe</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Results panel (right column, full height) -->
+  <section class="panel-results">
+    <h2>Price Comparison</h2>
+    <div class="scrape-notice">
+      ℹ️ Prices from <strong>eTilbudsavis</strong> (current offers/tilbud) and <strong>Salling Group API</strong> (Netto &amp; Føtex).
+      Click any <strong>N/A ↗</strong> link to check the price manually on the store's website.
+    </div>
+    <div class="table-wrap">
+      <table id="prices-table">
+        <thead id="table-head"></thead>
+        <tbody id="table-body"></tbody>
+      </table>
+      <div id="table-placeholder" class="table-placeholder">
+        <span class="ph-icon">📊</span>
+        <span>Select items &amp; stores, then hit <strong>Refresh Prices</strong></span>
+      </div>
+    </div>
+    <div id="last-updated"></div>
+  </section>
+
+</main>
+
+<!-- Toast -->
+<div id="toast"></div>
+
+<script src="script.js"></script>
+</body>
+</html>
